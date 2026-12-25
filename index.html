@@ -7674,8 +7674,16 @@ uniform vec3 uGlazeAddF;`
         mesh.visible = false;
         squashGroup.add(mesh);
 
-        // 人物贴图：使用独立平面展示，避免原 3D 青蛙模型遮挡。
-        const portraitMat = createMochiShaderMaterial();
+        // 人物 PNG：使用独立透明平面展示，避免原 3D 青蛙模型遮挡。
+        const portraitTex = new THREE.TextureLoader().load('assets/portrait.png');
+        portraitTex.colorSpace = THREE.SRGBColorSpace;
+        const portraitMat = new THREE.MeshBasicMaterial({
+          map: portraitTex,
+          transparent: true,
+          alphaTest: 0.03,
+          depthWrite: false,
+          side: THREE.DoubleSide
+        });
         const portraitGeo = new THREE.PlaneGeometry(0.92, 0.94);
         const portraitMesh = new THREE.Mesh(portraitGeo, portraitMat);
         portraitMesh.position.set(0, -0.03, 0.18);
@@ -24614,10 +24622,6 @@ uniform vec3 uGlazeAddF;`
           const yawDiff = ((camLocalYaw - baseLocalYaw) % (Math.PI * 2) + Math.PI * 3) % (Math.PI * 2) - Math.PI;
           const livelyYaw = baseLocalYaw + yawDiff * 0.20 + Math.sin(elapsed * 1.1 + a.phase) * 0.04;
           a.rig.billboard.rotation.set(0, livelyYaw, Math.sin(elapsed * 1.5 + a.phase) * 0.018);
-          if (a.rig.portraitMat) {
-            a.rig.portraitMat.uniforms.uAngleIdx.value = 8.0;
-            a.rig.portraitMat.uniforms.uFlipX.value = 0.0;
-          }
 
           const u = a.rig.shaderMat.uniforms;
           u.uSquish.value = clamp(a.squish + Math.sin(elapsed * 2.0 + a.phase) * 0.024, -0.36, 0.40);
@@ -25606,10 +25610,6 @@ uniform vec3 uGlazeAddF;`
           const idleRoll = Math.sin(elapsed * (1.1 + state.wiggleTempo * 0.8) + m.wavePhase) * 0.024;
           const organicRoll = (state.nailongPose === 'hang' && nonTree < 0.3) ? Math.sin(i * 2.1) * 0.032 : 0;
           m.rig.billboard.rotation.set(0, true3DYaw, m.angZ + idleRoll + organicRoll);
-          if (m.rig.portraitMat) {
-            m.rig.portraitMat.uniforms.uAngleIdx.value = 8.0;
-            m.rig.portraitMat.uniforms.uFlipX.value = 0.0;
-          }
 
           const u = m.rig.shaderMat.uniforms;
           u.uSquish.value = m.squish + Math.sin(elapsed * 1.9 + m.wavePhase) * 0.022;
